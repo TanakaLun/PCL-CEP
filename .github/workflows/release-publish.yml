@@ -119,7 +119,7 @@ jobs:
             release/*.deb
             release/*.rpm
           verify: true
-          verify-cert-identity: https://github.com/${{ github.repository }}/.github/workflows/release-publish.yml@refs/heads/dev
+          verify-cert-identity: https://github.com/${{ github.workflow_ref }}
           verify-oidc-issuer: https://token.actions.githubusercontent.com
 
       - name: Upload archives and signatures to Release
@@ -140,21 +140,6 @@ jobs:
         with:
           tag_name: v${{ inputs.version }}
 
-      - name: Trigger MirrorChyanUploading
-        run: |
-          MRC_CHANNEL="stable"
-          if [ "${{ inputs.configuration }}" = "Beta" ]; then
-            MRC_CHANNEL="beta"
-          fi
-
-          for arch in x64 arm64; do
-            gh workflow run --repo $GITHUB_REPOSITORY mirrorchyan_uploading.yml -f channel=$MRC_CHANNEL -f arch=$arch
-          done
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Trigger MirrorChyanReleaseNote
-        run: |
-          gh workflow run --repo $GITHUB_REPOSITORY mirrorchyan_release_note.yml
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # [本地修改] 已移除 MirrorChyan 上传步骤：上游 mirrorchyan_uploading.yml
+      # 硬编码 owner=PCL-Community/repo=PCL2-CE 且依赖上游专属 secret，
+      # 在 fork 上无法运行也不应运行。

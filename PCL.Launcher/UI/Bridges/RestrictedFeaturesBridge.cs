@@ -31,10 +31,8 @@ public sealed class RestrictedFeaturesBridge : IRestrictedFeatures
 
     private static RegionAssessment _Assess()
     {
-#if DEBUG || DEBUGCI
-        return new RegionAssessment(RegionClassification.Other, "debug-build");
-#else
-        return RegionPolicy.Evaluate(RegionPolicy.ReadWindowsSignals());
-#endif
+        // [本地修改] 已禁用区域功能限制：不再读取系统区域信号，所有功能一律放行。
+        // 恢复上游行为：git checkout origin/dev -- "PCL.Launcher/UI/Bridges/RestrictedFeaturesBridge.cs"
+        return new RegionAssessment(RegionClassification.Other, "local-disabled");
     }
 }
