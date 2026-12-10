@@ -16,7 +16,18 @@ public static partial class Files
         try
         {
             var bytes = File.ReadAllBytes(filePath);
-            return (encoding ?? EncodingDetector.DetectEncoding(bytes)).GetString(bytes);
+            var targetEncoding = encoding ?? EncodingDetector.DetectEncoding(bytes);
+            var preamble = targetEncoding.CodePage switch
+            {
+                65001 => Encoding.UTF8.GetPreamble(),
+                1200 => Encoding.Unicode.GetPreamble(),
+                1201 => Encoding.BigEndianUnicode.GetPreamble(),
+                12000 => Encoding.UTF32.GetPreamble(),
+                12001 => new UTF32Encoding(true, true).GetPreamble(),
+                _ => targetEncoding.GetPreamble()
+            };
+            var offset = preamble.Length > 0 && bytes.AsSpan().StartsWith(preamble) ? preamble.Length : 0;
+            return targetEncoding.GetString(bytes, offset, bytes.Length - offset);
         }
         catch
         {
@@ -212,7 +223,7 @@ public static partial class Files
             if (total > 0) progressIncrementHandler?.Invoke(1d / total);
 
             var path = Path.GetFullPath(Path.Combine(fullDestDirectory, entry.FullName));
-            if (!path.StartsWith(fullDestDirectory, StringComparison.OrdinalIgnoreCase))
+            if (!IsPathWithinDirectory(path, fullDestDirectory))
                 throw new Exception(
                     $"解压文件 {entry.FullName} 错误：解压路径 {path} 不在目标目录 {fullDestDirectory} 内");
 

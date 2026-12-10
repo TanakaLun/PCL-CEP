@@ -8,6 +8,7 @@
     <Grid x:Name="PanMainElement"
           MinHeight="16"
           MaxHeight="16"
+          Margin="2,0"
           IsHitTestVisible="False">
         <Border x:Name="LineBackElement"
                 Width="0"
@@ -35,8 +36,8 @@
             </Ellipse.RenderTransform>
         </Ellipse>
         <Popup x:Name="PopupElement"
-               Placement="Center"
-               VerticalOffset="38"
+               Placement="Bottom"
+               VerticalOffset="8"
                IsLightDismissEnabled="False"
                IsOpen="False">
             <Border x:Name="HintBorderElement"
